@@ -1,0 +1,75 @@
+TailSweep scan of 2Etq…ap5y  (CoinGecko mode: pro, wallet endpoints: on, 19320 ms)
+Token accounts: 267 across 267 mints, 267 found on CoinGecko onchain
+  Close (empty):         227  -> 0.433929 SOL rent
+  Swap out, then close:    4  -> 0.014593 SOL from Jupiter quotes + 0.008192 SOL rent
+  Burn (dead or tiny):    30
+  Copycats:                3  (burn rent for both groups: 0.064077 SOL)
+  Keep:                    3
+  Can't close:             0
+  Never bought (sent to the wallet): 32
+  Everything recoverable if you follow the plan: 0.520791 SOL
+
+[swap   ] USDC       value $0.41    liq $297,811,913.14 exit 0.00677 SOL  Still has a market. Swap it to SOL first, then close the account. 
+[swap   ] USD1       value $0.29    liq $24,571,077.07 exit 0.00480 SOL  Still has a market. Swap it to SOL first, then close the account. 
+[swap   ] House      value $0.11    liq $228,055.63   exit 0.00182 SOL  Still has a market. Swap it to SOL first, then close the account. 
+[swap   ] Stickman   value $0.07    liq $3,807.52     exit 0.00121 SOL  Still has a market. Swap it to SOL first, then close the account. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] USDT       value <$0.01   liq $90,764,179.33 exit 0.00004 SOL  A swap would return less than the network fee. 
+[burn   ] GIFTER     value <$0.01   liq $4,355.23     exit 0.00001 SOL  A swap would return less than the network fee. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] mɔ         value n/a      liq $0.85         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] Yaniko     value n/a      liq $4,019.9      exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] PIGEON     value n/a      liq $4,025.47     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] mɔ         value n/a      liq $0.44         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] 00         value n/a      liq $0.84         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] THE·       value n/a      liq $0.95         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] K-HOME     value n/a      liq $3,988.21     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] STARCAT    value n/a      liq $4,020.57     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] mɔ         value n/a      liq $0.84         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] SNUT       value n/a      liq $11,955.14    exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] SWJ        value n/a      liq $11,855.93    exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] 00         value n/a      liq $0.47         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] tripleA    value n/a      liq $4,021.11     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] mɔ         value n/a      liq $0.44         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] 00         value n/a      liq $0.84         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] OMEN       value n/a      liq $4,015.31     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] CIG        value n/a      liq $4,016.99     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] MMG        value n/a      liq $1,512.7      exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] csdncijsnd value n/a      liq $4,017.9      exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] CONSENSUS- value n/a      liq $12.46        exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] BRUME      value n/a      liq $4,017.83     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] Nongwan    value n/a      liq $4,013.53     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] RichWhale  value n/a      liq $5.2          exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] relax      value n/a      liq $4,020.97     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] THE·       value n/a      liq $0.84         exit none       No market left: under $100 of liquidity across all its pools on CoinGecko. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] gnosis     value n/a      liq $4,021.12     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] Elonmas    value n/a      liq $4,054.69     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[burn   ] $Tater2.0  value n/a      liq $1,378.08     exit none       No swap route right now, even though CoinGecko still shows some liquidity. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it.
+[copycat] DOGE       value $0.5     liq $480,684.31   exit 0.00821 SOL  Uses the Dogecoin symbol, but it isn't the Dogecoin that CoinGecko lists. It still trades, so you could swap it out instead of burning it.
+[copycat] CUDSU      value n/a      liq $0.86         exit none       Hides invisible or reversed characters in its name so it can pass for another token. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it. CoinGecko can't value it. Burn it and close the account. Don't interact with any link in its name.
+[copycat] LA         value n/a      liq $1,038.46     exit none       Uses the Lagrange symbol, but it isn't the Lagrange that CoinGecko lists. CoinGecko wallet PnL shows no buys of this token by this wallet, so it was most likely sent to it. CoinGecko can't value it. Burn it and close the account. Don't interact with any link in its name.
+[keep   ] CLAUDIA    value $22,060.1 liq $347,370.02   exit none       Has real value. TailSweep won't touch it. 
+[keep   ] NVDA       value $1.09    liq $943,322.06   exit none       Has real value. TailSweep won't touch it. 
+[keep   ] TTWO       value $1.01    liq $1,398,507.15 exit none       Has real value. TailSweep won't touch it. 
+
+(227 empty accounts not listed one by one.)
+
+Calls behind this scan:
+  200  Solana RPC getTokenAccountsByOwner (SPL Token + Token 2022)
+  200  Solana RPC getBalance
+  200  /onchain/wallets/{address}/pnl  x3
+  200  /coins/markets  x4
+  200  /coins/list
+  200  /onchain/simple/networks/solana/token_price/{addresses}
+  200  /onchain/networks/solana/tokens/multi/{addresses}  x9
+  200  /onchain/wallets/{address}/balances
+  400  Jupiter /quote  x30
+  200  Jupiter /quote  x7
+
+Dry run on Solana mainnet (sigVerify off, nothing signed or sent):
+  Close: 13 transactions for 227 empty accounts, 0 failed, 0.433864 SOL back after fees
+  Swap out USDC: ok, wallet SOL change 0.006758 after fees
+  Swap out USD1: ok, wallet SOL change 0.004762 after fees
+  Swap out House: ok, wallet SOL change 0.001812 after fees
+  Swap out Stickman: ok, wallet SOL change 0.001204 after fees
+  Burn and close: 4 transactions for 32 accounts, 0 failed, 0.062568 SOL back after fees
+
+Data by CoinGecko API. Swap quotes by Jupiter. Verdicts are TailSweep's own rules, not CoinGecko fields. Not financial advice.

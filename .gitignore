@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.log
+.DS_Store
+research/
+posts.md
+posts_raw.py
+check_posts.py
+__pycache__/
+media/video/
+decision.md
+submission.md

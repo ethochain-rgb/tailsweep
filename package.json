@@ -1,0 +1,17 @@
+{
+  "name": "tailsweep",
+  "version": "0.1.0",
+  "description": "Find the dead long-tail token accounts in a Solana wallet, see what CoinGecko says each one is worth, and close the empty ones to get your rent SOL back.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "scan": "node cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4"
+  }
+}

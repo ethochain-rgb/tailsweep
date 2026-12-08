@@ -1,0 +1,24 @@
+{
+  "ranAt": "2026-12-08T11:38:57.494Z",
+  "coingeckoMode": "pro",
+  "trendingPoolsUsed": [
+    "CLAUDIA / SOL",
+    "SANTAHAT / SOL",
+    "Poppy / SOL",
+    "Blip / WBTC",
+    "QBTC / SOL"
+  ],
+  "walletsScanned": 40,
+  "walletsWithEmptyAccounts": 31,
+  "medianEmptyPerWallet": 15.5,
+  "medianReclaimableSol": 0.025887,
+  "walletsWith10PlusEmpty": 21,
+  "walletsWith100PlusEmpty": 11,
+  "totalEmptyAccounts": 19541,
+  "walletsTriaged": 32,
+  "triagedWithNeverBoughtTokens": 19,
+  "triagedWithCopycats": 12,
+  "totalNeverBoughtTokens": 283,
+  "totalCopycats": 152,
+  "failedReads": 0
+}

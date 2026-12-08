@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TailSweep: clean up the long tail of your Solana wallet</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">⌁</span> TailSweep</div>
+    <div class="head-actions">
+      <button id="connect" class="ghost">Connect wallet</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Clean up the long tail of your Solana wallet.</h1>
+      <p class="lead">Every token you ever touched left an account behind, and most of them hold SOL you can take back. TailSweep checks each token against CoinGecko's long tail data, then tells you what to close, what to swap out first, what is dead, and which tokens are copycats sent to bait you.</p>
+      <form id="scan-form">
+        <input id="wallet" placeholder="Paste any Solana wallet address, or connect your wallet" autocomplete="off" spellcheck="false" />
+        <button type="submit">Scan</button>
+      </form>
+      <p class="hint">Scanning is read only. Nothing is signed until you press a button and approve it in your wallet. No fee is taken.</p>
+    </section>
+
+    <section id="status" class="status" hidden></section>
+
+    <section id="result" hidden>
+      <div class="cards">
+        <div class="card big">
+          <div class="k">Following the plan gets you back</div>
+          <div class="v"><span id="total-sol">0</span> SOL</div>
+          <div class="s"><b id="empty-sol">0</b> SOL from <b id="empty-count">0</b> empty accounts, the rest from swapping out and burning</div>
+          <div class="actions">
+            <button id="close-empty">Close empty accounts</button>
+            <button id="dryrun" class="ghost">Dry run everything</button>
+          </div>
+          <div id="dryrun-out" class="dry" hidden></div>
+        </div>
+        <div class="card"><div class="k">Token accounts</div><div class="v" id="acc-count">0</div><div class="s"><span id="listed">0</span> found on CoinGecko onchain</div></div>
+        <div class="card"><div class="k">Sent, never bought</div><div class="v" id="never">0</div><div class="s" id="never-s">tokens held that CoinGecko wallet PnL shows no buys for, so most likely sent unasked</div></div>
+        <div class="card"><div class="k">Copycats</div><div class="v" id="copy-count">0</div><div class="s">tokens borrowing a well known coin's name or hiding characters in it</div></div>
+      </div>
+
+      <div class="tabs">
+        <button data-tab="empty" class="on">Close <span></span></button>
+        <button data-tab="swap">Swap out <span></span></button>
+        <button data-tab="burn">Burn <span></span></button>
+        <button data-tab="copycat">Copycats <span></span></button>
+        <button data-tab="keep">Keep <span></span></button>
+        <button data-tab="blocked">Can't close <span></span></button>
+        <label class="xray"><input type="checkbox" id="xray" /> Show the API calls</label>
+      </div>
+      <div id="tab-note" class="note" hidden></div>
+      <div id="rows" class="rows"></div>
+      <div id="burn-bar" class="burnbar" hidden><span><span id="burn-n">0</span> accounts ticked</span> <span><button id="tick-all" class="ghost">Tick all in this tab</button> <button id="burn-go" class="danger">Burn and close ticked</button></span></div>
+      <pre id="calls" class="calls" hidden></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>. Token names, logos, prices, liquidity, wallet PnL, security info and the canonical coin list come from CoinGecko. Swap quotes come from Jupiter. Accounts and rent come from Solana.</div>
+    <div class="muted">The Close, Swap out, Burn, Copycat, Keep and Can't close verdicts are TailSweep's own rules, not CoinGecko fields. Not financial advice.</div>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
