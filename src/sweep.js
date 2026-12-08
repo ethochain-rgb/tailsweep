@@ -10,6 +10,18 @@ export const DEAD_LIQ_USD = 100;        // under this much pool liquidity across
 export const MIN_SWAP_LAMPORTS = 100_000; // 0.0001 SOL: under this, a swap isn't worth its network fee
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Limits that keep a scan under the ~100 s proxy timeout of hosts like Render, even for wallets with thousands of accounts.
+// Jupiter quotes run a few at a time; each quote is about 0.3 s. The quote phase stops at the deadline and the rest are "not checked".
+export const JUP_CONCURRENCY = Number(process.env.TAILSWEEP_JUP_CONCURRENCY || 6);
+export const QUOTE_DEADLINE_MS = Number(process.env.TAILSWEEP_QUOTE_DEADLINE_MS || 50_000);
+export const MAX_QUOTES = Number(process.env.TAILSWEEP_MAX_QUOTES || 3000);
+
+async function runPool(items, limit, fn) {
+  let next = 0;
+  async function worker() { while (next < items.length) { const i = next++; await fn(items[i], i); } }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
+
 export async function scanWallet(owner, { quotes = true, accounts: preread = null } = {}) {
   const calls = newCallLog();
   const t0 = Date.now();
@@ -20,7 +32,7 @@ export async function scanWallet(owner, { quotes = true, accounts: preread = nul
   const mints = [...new Set(accounts.map((a) => a.mint))];
   const [meta, solUsd, pnl, balances, canon] = await Promise.all([
     tokensMulti(mints, calls),
-    solPriceUsd(calls),
+    solPriceUsd(calls).catch(() => null),
     walletPnl(owner, calls),
     walletBalances(owner, calls),
     canonicalCoins(calls).catch(() => null),
@@ -53,12 +65,27 @@ export async function scanWallet(owner, { quotes = true, accounts: preread = nul
   }
 
   // Exit quotes from Jupiter, only for small non-empty balances that aren't copycats (keeps calls low).
-  for (const r of quotes ? rows : []) {
-    if (r.amountRaw === "0" || (!r.copycatOf && r.valueUsd != null && r.valueUsd >= KEEP_USD) || r.state === "frozen") continue;
-    r.quote = await quoteToSol(r.mint, r.amountRaw, calls);
-    r.exitLamports = r.quote ? Number(r.quote.outAmount) : 0;
-    await sleep(250);
-  }
+  const candidates = (quotes ? rows : []).filter((r) =>
+    !(r.amountRaw === "0" || (!r.copycatOf && r.valueUsd != null && r.valueUsd >= KEEP_USD) || r.state === "frozen"));
+  // Check the tokens most likely to have an exit first: priced by CoinGecko, then listed with liquidity, then the rest.
+  // So a cap or deadline cuts the tokens least likely to be sellable.
+  const prio = (r) => (r.valueUsd != null ? 0 : 2) + (r.listed && (r.liquidityUsd ?? 0) >= DEAD_LIQ_USD ? 0 : 1);
+  candidates.sort((a, b) => prio(a) - prio(b) || (b.valueUsd ?? -1) - (a.valueUsd ?? -1));
+  const deadline = t0 + QUOTE_DEADLINE_MS;
+  let checked = 0;
+  await runPool(candidates.slice(0, MAX_QUOTES), JUP_CONCURRENCY, async (r) => {
+    if (Date.now() > deadline) {
+      // Already dead by CoinGecko data (not tracked, or no liquidity left): the exit quote would not change the verdict.
+      if (!r.listed || (r.liquidityUsd ?? 0) < DEAD_LIQ_USD) r.quoteUnchecked = "moot"; else r.quoteUnchecked = "deadline";
+      return;
+    }
+    const q = await quoteToSol(r.mint, r.amountRaw, calls);
+    if (q === undefined) { r.quoteUnchecked = "failed"; return; }
+    checked++;
+    r.quote = q;
+    r.exitLamports = q ? Number(q.outAmount) : 0;
+  });
+  for (const r of candidates.slice(MAX_QUOTES)) r.quoteUnchecked = (!r.listed || (r.liquidityUsd ?? 0) < DEAD_LIQ_USD) ? "moot" : "cap";
 
   for (const r of rows) {
     const notes = [];
@@ -77,6 +104,23 @@ export async function scanWallet(owner, { quotes = true, accounts: preread = nul
       notes.push(r.exitLamports >= MIN_SWAP_LAMPORTS ? "It still trades, so you could swap it out instead of burning it." : "Burn it and close the account. Don't interact with any link in its name.");
     }
     else if (r.valueUsd != null && r.valueUsd >= KEEP_USD) { group = "keep"; reason = "Has real value. TailSweep won't touch it."; }
+    else if (r.quoteUnchecked === "moot") {
+      group = "burn";
+      reason = !r.listed ? "CoinGecko doesn't track this token." : `No market left: under $${DEAD_LIQ_USD} of liquidity across all its pools on CoinGecko.`;
+    }
+    else if (r.quoteUnchecked) {
+      group = "burn";
+      r.exitUnknown = true;
+      reason = r.quoteUnchecked === "failed"
+        ? "Jupiter didn't answer the exit quote, so it isn't checked whether this token can be sold."
+        : "Exit quote skipped to keep the scan fast for this large wallet, so it isn't checked whether this token can be sold.";
+    }
+    else if (r.exitLamports >= MIN_SWAP_LAMPORTS && r.valueUsd == null) {
+      // Jupiter quotes an exit, but CoinGecko has no price for the token, so the quote can't be checked against a value.
+      group = "burn";
+      r.unverifiedExit = true;
+      reason = "Jupiter quotes an exit, but CoinGecko has no price for this token, so TailSweep can't check it and doesn't count it.";
+    }
     else if (r.exitLamports >= MIN_SWAP_LAMPORTS) {
       group = "swap";
       const gap = r.valueUsd && solUsd ? (r.exitLamports / 1e9 * solUsd) / r.valueUsd : null;
@@ -102,7 +146,12 @@ export async function scanWallet(owner, { quotes = true, accounts: preread = nul
     mints: mints.length,
     listedOnCoinGecko: rows.filter((r) => r.listed).length,
     empty: count("empty"), swap: count("swap"), burn: count("burn"), copycat: count("copycat"), keep: count("keep"), blocked: count("blocked"),
-    neverBought: rows.filter((r) => r.bought === false && r.amountRaw !== "0").length,
+    neverBought: pnl ? rows.filter((r) => r.bought === false && r.amountRaw !== "0").length : null,
+    pnlKnown: !!pnl,
+    exitUnchecked: rows.filter((r) => r.exitUnknown).length,
+    unverifiedExit: rows.filter((r) => r.unverifiedExit).length,
+    quotesChecked: checked,
+    quoteCandidates: candidates.length,
     reclaimableSol: sumL("empty") / 1e9,
     swapExitSol: swapOut / 1e9,
     swapRentSol: sumL("swap") / 1e9,

@@ -28,7 +28,9 @@ console.log(`  Burn (dead or tiny):  ${String(s.burn).padStart(4)}`);
 console.log(`  Copycats:             ${String(s.copycat).padStart(4)}  (burn rent for both groups: ${s.burnRentSol.toFixed(6)} SOL)`);
 console.log(`  Keep:                 ${String(s.keep).padStart(4)}`);
 console.log(`  Can't close:          ${String(s.blocked).padStart(4)}`);
-console.log(`  Never bought (sent to the wallet): ${s.neverBought}`);
+console.log(`  Never bought (sent to the wallet): ${s.pnlKnown === false ? "unknown (CoinGecko wallet PnL has no data for this wallet)" : s.neverBought}`);
+  if (s.exitUnchecked) console.log(`  Exit not checked (skipped or Jupiter failed): ${s.exitUnchecked}`);
+  if (s.unverifiedExit) console.log(`  Jupiter exit quoted but no CoinGecko price, not counted: ${s.unverifiedExit}`);
 console.log(`  Everything recoverable if you follow the plan: ${s.totalRecoverableSol.toFixed(6)} SOL`);
 console.log("");
 for (const r of rows.filter((x) => x.group !== "empty")) {

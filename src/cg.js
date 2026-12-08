@@ -33,6 +33,21 @@ const cache = new Map();
 // Every call is recorded so the UI and CLI can show which endpoint produced which number.
 export function newCallLog() { return []; }
 
+// No single upstream call may hang the scan.
+const FETCH_TIMEOUT_MS = Number(process.env.TAILSWEEP_FETCH_TIMEOUT_MS || 15_000);
+// Parallel CoinGecko requests for tokens/multi batches. Analyst allows 500 requests a minute, so 4 at a time is well inside it.
+const CG_CONCURRENCY = Number(process.env.TAILSWEEP_CG_CONCURRENCY || 4);
+
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
 async function get(path, log, base = BASE, ttl = TTL_MS) {
   const url = base + path;
   const hit = cache.get(url);
@@ -41,7 +56,9 @@ async function get(path, log, base = BASE, ttl = TTL_MS) {
     return hit.body;
   }
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(url, { headers: HEADERS });
+    let res;
+    try { res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }); }
+    catch { await sleep(500); continue; }
     if (res.status === 429) { await sleep(2000 * (attempt + 1)); continue; }
     log?.push({ endpoint: templ(path), status: res.status });
     if (!res.ok) throw new Error(`CoinGecko API ${res.status} on ${templ(path)}`);
@@ -77,9 +94,13 @@ export async function solPriceUsd(log) {
 // Name, symbol, logo, price, total liquidity across pools and 24h volume for many mints at once.
 export async function tokensMulti(mints, log) {
   const out = new Map();
-  for (let i = 0; i < mints.length; i += MULTI_BATCH) {
-    const batch = mints.slice(i, i + MULTI_BATCH);
-    const body = await get(`/networks/solana/tokens/multi/${batch.join(",")}`, log);
+  const batches = [];
+  for (let i = 0; i < mints.length; i += MULTI_BATCH) batches.push(mints.slice(i, i + MULTI_BATCH));
+  const bodies = await mapLimit(batches, CG_CONCURRENCY, async (batch) => {
+    try { return await get(`/networks/solana/tokens/multi/${batch.join(",")}`, log); }
+    catch (e) { log?.push({ endpoint: "/onchain/networks/solana/tokens/multi/{addresses}", status: "failed" }); return null; }
+  });
+  for (const body of bodies) {
     for (const t of body?.data ?? []) {
       const a = t.attributes;
       out.set(a.address, {
@@ -128,6 +149,7 @@ export async function walletPnl(owner, log) {
       if (!stats.length) break;
     }
     if (m.size < total) return null; // incomplete: report "unknown" rather than guess
+    if (total === 0) return null; // CoinGecko has no PnL data for this wallet: unknown, not "never bought"
     return m;
   } catch { return null; }
 }

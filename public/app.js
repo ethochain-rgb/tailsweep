@@ -46,8 +46,14 @@ function render() {
   $("empty-count").textContent = s.empty;
   $("acc-count").textContent = s.accounts;
   $("listed").textContent = s.listedOnCoinGecko;
-  $("never").textContent = s.walletEndpoints ? s.neverBought : "n/a";
+  $("never").textContent = s.walletEndpoints && s.pnlKnown !== false ? s.neverBought : "n/a";
   if (!s.walletEndpoints) $("never-s").textContent = "needs a CoinGecko Analyst key (wallet PnL endpoint)";
+  else if (s.pnlKnown === false) $("never-s").textContent = "CoinGecko wallet PnL has no data for this wallet, so this is unknown";
+  const notes = [];
+  if (s.exitUnchecked) notes.push(`${s.exitUnchecked} tokens have no Jupiter exit check (skipped to keep the scan fast, or Jupiter didn't answer). They sit under Burn and say so.`);
+  if (s.unverifiedExit) notes.push(`${s.unverifiedExit} tokens got a Jupiter exit quote but have no CoinGecko price, so TailSweep can't check it and doesn't count it. They sit under Burn.`);
+  const sn = $("scan-notes");
+  if (sn) { sn.hidden = !notes.length; sn.textContent = notes.join(" "); }
   $("copy-count").textContent = s.copycat;
   $("close-empty").disabled = !s.empty || !mine();
   $("close-empty").title = mine() ? "" : "Connect this wallet to close accounts";

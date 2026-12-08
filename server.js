@@ -15,12 +15,20 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 // Short cache of scans so building transactions uses the same state the user just saw.
 const scans = new Map();
+const inflight = new Map();
+const SCAN_CACHE_MS = Number(process.env.TAILSWEEP_SCAN_CACHE_MS || 5 * 60_000);
+
+// Cached scans (5 minutes) and one scan per wallet at a time: a second request for a wallet that is still being scanned
+// waits for the first instead of starting a duplicate that doubles the upstream calls.
 async function getScan(owner, fresh = false) {
   const hit = scans.get(owner);
-  if (!fresh && hit && Date.now() - hit.t < 60_000) return hit.data;
-  const data = await scanWallet(owner);
-  scans.set(owner, { t: Date.now(), data });
-  return data;
+  if (!fresh && hit && Date.now() - hit.t < SCAN_CACHE_MS) return hit.data;
+  if (inflight.has(owner)) return inflight.get(owner);
+  const p = scanWallet(owner)
+    .then((data) => { scans.set(owner, { t: Date.now(), data }); return data; })
+    .finally(() => inflight.delete(owner));
+  inflight.set(owner, p);
+  return p;
 }
 
 function send(res, code, body) {

@@ -104,6 +104,10 @@ The kit's Consumer Apps recipe shows a wallet's holdings with prices, PnL and a 
 
 ## Limits
 
+- **Large wallets:** to stay well inside proxy timeouts, the Jupiter exit quotes run a few at a time and stop after 50 seconds from the start of the scan (at most 3,000 quotes). Tokens that were not quoted are marked "exit quote skipped" under Burn, unless CoinGecko already shows them as untracked or with no liquidity left. A note above the results says how many. In local tests a 3,208 account wallet took about 50 seconds.
+- **Unverified exits:** if Jupiter quotes an exit for a token that CoinGecko has no price for, the token goes under Burn as "can't check", not Swap out, and is not counted in the recoverable total.
+- **"Never bought":** if CoinGecko wallet PnL returns no data for a wallet, the count shows n/a (unknown) instead of calling every token never bought.
+
 - **Honest limitation:** the in-browser wallet flow (connect, sign and send closes, swaps and burns) has not been tested with a real wallet yet. The exact transactions it would sign are the ones the dry run simulates successfully on mainnet.
 - Copycat detection only knows the top 1,000 coins by market cap and the symbols they use. A copycat of a smaller coin, or one with a new symbol, isn't caught, and a legitimate token that reuses a famous symbol without a CoinGecko coin page is flagged.
 - "Never bought" relies on CoinGecko wallet PnL, which only counts swaps. A token bought with a plain transfer from an exchange also looks never bought. Without an Analyst key this check is off.
