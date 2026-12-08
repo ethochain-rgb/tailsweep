@@ -49,3 +49,6 @@ footer a { color:var(--green); }
 .row > * { min-width:0; }
 .cards { align-items:start; }
 button.mini { padding:4px 10px; font-size:12px; border-radius:8px; margin-left:6px; }
+
+.attrib { margin:10px 2px 0; color:#c3ccd4; font-size:13px; }
+.attrib a { color:var(--green); }

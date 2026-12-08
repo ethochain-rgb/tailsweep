@@ -5,7 +5,7 @@
 Track: **Consumer Apps** · CoinGecko API x Superteam "Long Tail" Solana hackathon (1 to 15 Dec 2026)
 Team: [@EthoChain](https://x.com/EthoChain)
 
-Every token a Solana wallet touches leaves a token account behind, holding a rent deposit of about 0.0015 to 0.002 SOL. Active wallets end up with hundreds of them. Rent reclaim tools already exist, and all of them do the same thing: close empty accounts, and burn whatever you tick. None of them tell you **what each leftover token actually is**. That is a long tail data problem, and it is what TailSweep is built on.
+Every token a Solana wallet touches leaves a token account behind, holding a rent deposit of about 0.0015 to 0.002 SOL. Active wallets end up with hundreds of them. Rent reclaim tools already exist, and they are built around closing empty accounts and burning what you tick. TailSweep is built around a different question: **what is each leftover token actually?** That is a long tail data problem, and it is what TailSweep is built on.
 
 TailSweep reads every token account, then checks each token against CoinGecko's onchain and coin data and against a live Jupiter exit quote, and gives one plain verdict per account:
 
@@ -32,6 +32,10 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api).
 | One active wallet: 267 token accounts, 227 to close, 4 to swap out, 30 to burn, 3 copycats, 32 tokens it never bought | Dry run of every transaction on mainnet: 13 close transactions, 4 Jupiter swaps and 4 burn and close transactions, none failed |
 | ![Copycats](media/03-copycats-with-coingecko-check.png) | ![Swap out and API calls](media/04-swap-out-and-api-calls.png) |
 | Copycats, including one hiding reversed characters in its name, with CoinGecko's security data opened | Swap out tab with Jupiter exit quotes, and every API call behind the scan |
+
+## Demo
+
+Demo video (1 min 54 s): https://github.com/ethochain-rgb/tailsweep/releases/download/v0.1.0/tailsweep-demo.mp4 (release page: https://github.com/ethochain-rgb/tailsweep/releases/tag/v0.1.0).
 
 ## Setup
 
@@ -92,7 +96,11 @@ Field study over 40 wallets from recent trades in 5 trending Solana pools (`medi
 
 ## Why this and not an existing rent tool
 
-Sol Incinerator, ClaimYourSol, RefundYourSOL and others recover the same rent, because every one of them ends with the same `CloseAccount` instruction, and most keep 2% to 20% of it. What they don't do is explain the leftover tokens. TailSweep uses CoinGecko's coverage of the long tail (51M+ onchain tokens plus the canonical coin list) to say which tokens are dead, which still have an exit and how good it is, which were sent unasked, and which are copycats, and it takes no fee.
+Tools like Sol Incinerator recover the same rent, because closing an empty account is always the same `CloseAccount` instruction. Sol Incinerator, for example, publishes a 2% fee on reclaimed rent (checked on its fees page, 8 Dec 2026). TailSweep does not compete on closing accounts. It is about explaining the leftover tokens, and it takes no fee. It uses CoinGecko's coverage of the long tail (51M+ onchain tokens plus the canonical coin list) to say which tokens are dead, which still have an exit and how good it is, which were sent unasked, and which are copycats.
+
+### How this differs from the Builder Kit wallet recipe
+
+The kit's Consumer Apps recipe shows a wallet's holdings with prices, PnL and a safety badge. TailSweep does not display holdings. It reads every token account, including the empty ones, turns CoinGecko data plus a live Jupiter quote into a verdict per account, builds the close, swap and burn transactions, and dry runs them on mainnet. The wallet PnL and balances endpoints are the same ones the recipe uses, but here they decide what to do with a token instead of how to show it.
 
 ## Limits
 
